@@ -42,7 +42,9 @@ public sealed class DevBoxUiTests
             Assert.IsTrue(File.Exists(portsPath), "Expected ports.json to be written.");
             Assert.IsTrue(File.Exists(containersPath), "Expected containers.json to be written.");
             // The readout is a Pro feature of the private module: a build without it writes no snapshot.json.
-            if (HasProModule())
+            var hasModule = HasProModule();
+            AppSession.AssertModuleMatchesTree(hasModule);
+            if (hasModule)
             {
                 Assert.IsTrue(File.Exists(snapshotPath), "Expected snapshot.json to be written.");
             }
@@ -144,6 +146,7 @@ public sealed class DevBoxUiTests
             // Alerts, history and export are Pro features of the private module. With it: history recorded, export works,
             // the alerts switch is on. Without it (the public build) every one of them stays locked, even for a verified key.
             var hasModule = HasProModule();
+            AppSession.AssertModuleMatchesTree(hasModule);
             if (hasModule)
             {
                 // 1. Verify Pro recorded a daily JSONL file in --history-dir and rendered HistoryEntryRow

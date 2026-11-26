@@ -124,7 +124,7 @@ check_only_in() {
     return
   fi
   local bad
-  bad="$(printf '%s\n' "$hits" | grep -Ev "$allowed_regex" || true)"
+  bad="$(printf '%s\n' "$hits" | grep -Ev "^${ROOT}/$allowed_regex" || true)"
   if [ -n "$bad" ]; then
     echo "FAIL [$label]: found outside allowed file ($allowed_regex):" >&2
     printf '%s\n' "$bad" >&2

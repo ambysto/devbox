@@ -32,6 +32,32 @@ internal sealed class AppSession : IDisposable
         return Path.Combine(windowsDir, "src", "Ambysto.DevBox.App", "bin", configuration, "net10.0-windows10.0.26100.0", "win-x64", "AmbystoDevBox.exe");
     }
 
+    // Where the private module folder exists in the tree, the built app must carry the module too (a lost project reference would
+    // otherwise pass on the no-module branch); DEVBOX_PRO_OFF=1 is the public variant built from the private tree on purpose.
+    public static void AssertModuleMatchesTree(bool hasModule)
+    {
+        DirectoryInfo? dir = new(Path.GetDirectoryName(AppPath())!);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Ambysto.DevBox.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        if (dir is null)
+        {
+            Assert.Fail("Ambysto.DevBox.slnx not found above " + Path.GetDirectoryName(AppPath()));
+        }
+
+        if (string.Equals(Environment.GetEnvironmentVariable("DEVBOX_PRO_OFF"), "1", StringComparison.Ordinal))
+        {
+            // The public variant built from the private tree on purpose: it must carry no module DLL.
+            Assert.IsFalse(hasModule, "DEVBOX_PRO_OFF=1 builds the public variant, so the app must not carry Ambysto.DevBox.Pro.dll.");
+            return;
+        }
+
+        bool folderExists = File.Exists(Path.Combine(dir.FullName, "pro", "Ambysto.DevBox.Pro", "Ambysto.DevBox.Pro.csproj"));
+        Assert.AreEqual(folderExists, hasModule, "The module folder and the module DLL next to the app must agree.");
+    }
+
     public static AppSession Start(params string[] arguments)
     {
         var path = AppPath();

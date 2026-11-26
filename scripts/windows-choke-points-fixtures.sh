@@ -168,6 +168,12 @@ make_valid_tree "$TMP/bad-postmessage"
 echo 'class Bad { void M() { PostMessageW(0, 0, 0, 0); } }' > "$TMP/bad-postmessage/Ambysto.DevBox.App/Bad.cs"
 expect_fail "PostMessageW-outside-AppQuitter" "$TMP/bad-postmessage"
 
+# 7b. A nested copy of an allowed path is not the allowed file: the allow patterns are anchored to the tree root.
+make_valid_tree "$TMP/bad-nested-copy"
+mkdir -p "$TMP/bad-nested-copy/Ambysto.DevBox.App/Nested/Ambysto.DevBox.Core/Stop"
+echo 'class Bad { void M() { PostMessageW(0, 0, 0, 0); } }' > "$TMP/bad-nested-copy/Ambysto.DevBox.App/Nested/Ambysto.DevBox.Core/Stop/AppQuitter.cs"
+expect_fail "PostMessageW-in-a-nested-copy" "$TMP/bad-nested-copy"
+
 # 8. DeleteFileW fails in the public tree wherever it is, the old HistoryStore path included (CP4)
 make_valid_tree "$TMP/bad-deletefilew"
 echo 'class Bad { void M() { DeleteFileW("a"); } }' > "$TMP/bad-deletefilew/Ambysto.DevBox.App/Bad.cs"
