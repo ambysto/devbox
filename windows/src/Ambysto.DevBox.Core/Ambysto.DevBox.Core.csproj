@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <RootNamespace>Ambysto.DevBox.Core</RootNamespace>
+    <AssemblyName>Ambysto.DevBox.Core</AssemblyName>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Ambysto.Kit.License" Version="0.3.0" />
+    <PackageReference Include="Ambysto.Kit.Safety" Version="0.3.0" />
+    <PackageReference Include="Ambysto.Kit.Process" Version="0.3.0" />
+  </ItemGroup>
+</Project>

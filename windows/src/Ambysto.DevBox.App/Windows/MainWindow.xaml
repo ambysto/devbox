@@ -1,0 +1,496 @@
+<Window
+    x:Class="Ambysto.DevBox.App.Windows.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Ambysto DevBox">
+    <Grid x:Name="RootGrid"
+          Background="#0B0B0C"
+          RequestedTheme="Dark"
+          AutomationProperties.AutomationId="MainWindowRoot"
+          AutomationProperties.Name="Ambysto DevBox">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <StackPanel Grid.Column="0"
+                    Background="#161618"
+                    Padding="16"
+                    Spacing="8"
+                    AutomationProperties.AutomationId="Sidebar"
+                    AutomationProperties.Name="Navigation Sidebar">
+            <TextBlock Text="AMBYSTO DEVBOX"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="#E8E8E6"
+                       AutomationProperties.AutomationId="BrandHeaderText" />
+            <TextBlock x:Name="SidebarEditionText"
+                       Text="Free Edition"
+                       FontSize="12"
+                       Foreground="#4ECFBD"
+                       Margin="0,0,0,12"
+                       AutomationProperties.AutomationId="SidebarEditionText" />
+
+            <Button x:Name="PortsNavButton"
+                    Content="Ports"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnPortsNavClick"
+                    AutomationProperties.AutomationId="PortsNavButton"
+                    AutomationProperties.Name="Ports" />
+            <Button x:Name="ContainersNavButton"
+                    Content="Containers"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnContainersNavClick"
+                    AutomationProperties.AutomationId="ContainersNavButton"
+                    AutomationProperties.Name="Containers" />
+            <Button x:Name="AgentsNavButton"
+                    Content="AI Agents"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnAgentsNavClick"
+                    AutomationProperties.AutomationId="AgentsNavButton"
+                    AutomationProperties.Name="AI Agents" />
+            <Button x:Name="HistoryNavButton"
+                    Content="7-Day History (Pro)"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnHistoryNavClick"
+                    AutomationProperties.AutomationId="HistoryNavButton"
+                    AutomationProperties.Name="7-Day History" />
+            <Button x:Name="SettingsNavButton"
+                    Content="Settings"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnSettingsNavClick"
+                    AutomationProperties.AutomationId="SettingsNavButton"
+                    AutomationProperties.Name="Settings" />
+
+            <Border Height="1" Background="#222224" Margin="0,12,0,12" />
+
+            <Button x:Name="TogglePopoverButton"
+                    Content="Tray Popover"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnTogglePopoverClick"
+                    AutomationProperties.AutomationId="TogglePopoverButton"
+                    AutomationProperties.Name="Tray Popover" />
+
+            <Border Height="1" Background="#222224" Margin="0,12,0,12" />
+
+            <Button x:Name="AboutNavButton"
+                    Content="About"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnAboutNavClick"
+                    AutomationProperties.AutomationId="AboutNavButton"
+                    AutomationProperties.Name="About" />
+            <Button x:Name="BuyCoffeeNavButton"
+                    Content="☕ Buy me a coffee"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnBuyCoffeeClick"
+                    AutomationProperties.AutomationId="BuyCoffeeNavButton"
+                    AutomationProperties.Name="Buy me a coffee" />
+
+            <TextBlock x:Name="TrayTooltipPreviewText"
+                       Text="Ambysto DevBox"
+                       FontSize="11"
+                       Foreground="#8A8A8C"
+                       TextWrapping="Wrap"
+                       Margin="0,12,0,0"
+                       AutomationProperties.AutomationId="TrayTooltipPreviewText" />
+        </StackPanel>
+
+        <Border Grid.Column="1" Background="#222224" />
+
+        <!-- Content Area -->
+        <Grid Grid.Column="2" Padding="24">
+            <!-- VIEW 1: PORTS -->
+            <ScrollViewer x:Name="PortsView"
+                          Visibility="Visible"
+                          AutomationProperties.AutomationId="PortsView"
+                          AutomationProperties.Name="Ports">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Listening Ports"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="#E8E8E6"
+                                       AutomationProperties.AutomationId="PortsTitleText" />
+                            <TextBlock x:Name="PortsSummaryText"
+                                       Text="0 listening servers · 0 open to network"
+                                       FontSize="12"
+                                       Foreground="#8A8A8C"
+                                       AutomationProperties.AutomationId="PortsSummaryText" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="RefreshPortsButton"
+                                Content="Refresh Now"
+                                Click="OnRefreshClick"
+                                AutomationProperties.AutomationId="RefreshPortsButton"
+                                AutomationProperties.Name="Refresh Now" />
+                    </Grid>
+
+                    <TextBox x:Name="PortsSearchTextBox"
+                             PlaceholderText="Filter by port (e.g. 3000), process, project, or container..."
+                             TextChanged="OnPortsSearchTextChanged"
+                             AutomationProperties.AutomationId="PortsSearchTextBox"
+                             AutomationProperties.Name="Filter Ports" />
+
+                    <TextBlock x:Name="PortsEmptyMessageText"
+                               Text=""
+                               Visibility="Collapsed"
+                               FontSize="13"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="PortsEmptyMessageText" />
+
+                    <TextBlock x:Name="PortsActionStatusText"
+                               Text=""
+                               Visibility="Collapsed"
+                               FontSize="12"
+                               Foreground="#4ECFBD"
+                               TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="PortsActionStatusText" />
+
+                    <Border x:Name="StopConfirmationPanel"
+                            Visibility="Collapsed"
+                            Background="#161618"
+                            BorderBrush="#4ECFBD"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12"
+                            AutomationProperties.AutomationId="StopConfirmationPanel">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="StopConfirmationText"
+                                       Text=""
+                                       FontSize="13"
+                                       Foreground="#E8E8E6"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="StopConfirmationText" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="ConfirmStopButton"
+                                        Content="Stop"
+                                        Click="OnConfirmStopClick"
+                                        AutomationProperties.AutomationId="ConfirmStopButton"
+                                        AutomationProperties.Name="Stop" />
+                                <Button x:Name="CancelStopButton"
+                                        Content="Cancel"
+                                        Click="OnCancelStopClick"
+                                        AutomationProperties.AutomationId="CancelStopButton"
+                                        AutomationProperties.Name="Cancel" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="PortsListPanel"
+                                Spacing="8"
+                                AutomationProperties.AutomationId="PortsListPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 2: CONTAINERS -->
+            <ScrollViewer x:Name="ContainersView"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="ContainersView"
+                          AutomationProperties.Name="Containers">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Containers &amp; Runtimes"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="#E8E8E6"
+                                       AutomationProperties.AutomationId="ContainersTitleText" />
+                            <TextBlock x:Name="ContainersSummaryText"
+                                       Text="Inspect local container runtimes, VM disk usage, and safe space actions."
+                                       FontSize="12"
+                                       Foreground="#8A8A8C"
+                                       AutomationProperties.AutomationId="ContainersSummaryText" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="RefreshContainersButton"
+                                Content="Refresh Sizes"
+                                Click="OnRefreshContainersClick"
+                                AutomationProperties.AutomationId="RefreshContainersButton"
+                                AutomationProperties.Name="Refresh Sizes" />
+                    </Grid>
+
+                    <TextBlock x:Name="ContainersActionStatusText"
+                               Text=""
+                               Visibility="Collapsed"
+                               FontSize="12"
+                               Foreground="#4ECFBD"
+                               TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="ContainersActionStatusText" />
+
+                    <StackPanel x:Name="ContainersListPanel"
+                                Spacing="10"
+                                AutomationProperties.AutomationId="ContainersListPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 3: AI AGENTS -->
+            <ScrollViewer x:Name="AgentsView"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="AgentsView"
+                          AutomationProperties.Name="AI Agents">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="AI Agent Sessions"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="#E8E8E6"
+                                       AutomationProperties.AutomationId="AgentsTitleText" />
+                            <TextBlock x:Name="AgentsSummaryText"
+                                       Text="Claude Code, Codex, Cursor, Gemini CLI, and Aider sessions with descendant roll-up."
+                                       FontSize="12"
+                                       Foreground="#8A8A8C"
+                                       AutomationProperties.AutomationId="AgentsSummaryText" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="RefreshAgentsButton"
+                                Content="Refresh Now"
+                                Click="OnRefreshClick"
+                                AutomationProperties.AutomationId="RefreshAgentsButton"
+                                AutomationProperties.Name="Refresh Now" />
+                    </Grid>
+
+                    <TextBlock x:Name="AgentsActionStatusText"
+                               Text=""
+                               Visibility="Collapsed"
+                               FontSize="12"
+                               Foreground="#4ECFBD"
+                               TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="AgentsActionStatusText" />
+
+                    <StackPanel x:Name="AgentsListPanel"
+                                Spacing="8"
+                                AutomationProperties.AutomationId="AgentsListPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 4: 7-DAY HISTORY & EXPORT (PRO) -->
+            <ScrollViewer x:Name="HistoryView"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="HistoryView"
+                          AutomationProperties.Name="7-Day History">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="7-Day History &amp; Snapshot Export"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="HistoryTitleText" />
+
+                    <TextBlock x:Name="HistoryProGateText"
+                               Text="7-Day History and Snapshot Export are Ambysto DevBox Pro features."
+                               FontSize="13"
+                               Foreground="#8A8A8C"
+                               TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="HistoryProGateText" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="ExportMarkdownButton"
+                                Content="Export Markdown"
+                                Click="OnExportMarkdownClick"
+                                AutomationProperties.AutomationId="ExportMarkdownButton"
+                                AutomationProperties.Name="Export Markdown" />
+                        <Button x:Name="ExportJsonButton"
+                                Content="Export JSON"
+                                Click="OnExportJsonClick"
+                                AutomationProperties.AutomationId="ExportJsonButton"
+                                AutomationProperties.Name="Export JSON" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="ExportStatusText"
+                               Text=""
+                               FontSize="12"
+                               Foreground="#4ECFBD"
+                               TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="ExportStatusText" />
+
+                    <StackPanel x:Name="HistoryListPanel"
+                                Spacing="6"
+                                AutomationProperties.AutomationId="HistoryListPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 5: SETTINGS -->
+            <ScrollViewer x:Name="SettingsView"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="SettingsView"
+                          AutomationProperties.Name="Settings">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Settings"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="SettingsTitleText" />
+
+                    <!-- Preferences Card -->
+                    <Border Background="#101011" BorderBrush="#222224" BorderThickness="1" CornerRadius="6" Padding="14">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="PREFERENCES" FontSize="12" Foreground="#4ECFBD" />
+                            <CheckBox x:Name="BackgroundAlertsToggle"
+                                      Content="Enable Background Pro Alerts (Runaway Session, Container Disk > 20 GB, New All-Networks Port)"
+                                      Checked="OnBackgroundAlertsToggleChanged"
+                                      Unchecked="OnBackgroundAlertsToggleChanged"
+                                      AutomationProperties.AutomationId="BackgroundAlertsToggle"
+                                      AutomationProperties.Name="Enable Background Pro Alerts" />
+                            <CheckBox x:Name="LaunchAtLoginToggle"
+                                      Content="Launch Ambysto DevBox at Windows Login"
+                                      Checked="OnLaunchAtLoginToggleChanged"
+                                      Unchecked="OnLaunchAtLoginToggleChanged"
+                                      AutomationProperties.AutomationId="LaunchAtLoginToggle"
+                                      AutomationProperties.Name="Launch Ambysto DevBox at Windows Login" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 6: ABOUT & LICENSE -->
+            <ScrollViewer x:Name="AboutView"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="AboutView"
+                          AutomationProperties.Name="About">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="About Ambysto DevBox"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="AboutTitleText" />
+
+                    <!-- App Info, Developer, Website & Updates Card -->
+                    <Border Background="#101011" BorderBrush="#222224" BorderThickness="1" CornerRadius="6" Padding="16">
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <Border Width="56" Height="56" CornerRadius="12" Background="#161618" BorderBrush="#222224" BorderThickness="1" VerticalAlignment="Top">
+                                    <Image x:Name="AboutLogoImage"
+                                           Width="48"
+                                           Height="48"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           AutomationProperties.AutomationId="AboutLogoImage"
+                                           AutomationProperties.Name="Ambysto DevBox Logo" />
+                                </Border>
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="Ambysto DevBox"
+                                               FontSize="18"
+                                               FontWeight="SemiBold"
+                                               Foreground="#E8E8E6"
+                                               AutomationProperties.AutomationId="AboutAppNameText" />
+                                    <TextBlock x:Name="CurrentVersionText"
+                                               Text="Ambysto DevBox v0.1.1 (Windows 11 x64)"
+                                               FontSize="13"
+                                               Foreground="#4ECFBD"
+                                               AutomationProperties.AutomationId="CurrentVersionText" />
+                                    <TextBlock x:Name="AboutDeveloperText"
+                                               Text="Developed by Ambysto · Local ports, containers, and AI agent sessions."
+                                               FontSize="12"
+                                               Foreground="#8A8A8C"
+                                               TextWrapping="Wrap"
+                                               AutomationProperties.AutomationId="AboutDeveloperText" />
+                                    <TextBlock x:Name="AboutWebsiteText"
+                                               Text="Website: https://devbox.ambysto.com"
+                                               FontSize="12"
+                                               Foreground="#8A8A8C"
+                                               AutomationProperties.AutomationId="AboutWebsiteText" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="OpenWebsiteButton"
+                                        Content="Website (devbox.ambysto.com)"
+                                        Click="OnOpenWebsiteClick"
+                                        AutomationProperties.AutomationId="OpenWebsiteButton"
+                                        AutomationProperties.Name="Website" />
+                                <Button x:Name="StarOnGitHubButton"
+                                        Click="OnStarOnGitHubClick"
+                                        AutomationProperties.AutomationId="StarOnGitHubButton"
+                                        AutomationProperties.Name="Star us on GitHub">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <!-- GitHub mark (Octicons mark-github, MIT): decorative; the button's name is its text. -->
+                                        <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                            <Path Width="16" Height="16" Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                                                  Data="M8,0 C3.58,0 0,3.58 0,8 C0,11.54 2.29,14.53 5.47,15.59 C5.87,15.66 6.02,15.42 6.02,15.21 C6.02,15.02 6.01,14.39 6.01,13.72 C4,14.09 3.48,13.23 3.32,12.78 C3.23,12.55 2.84,11.84 2.5,11.65 C2.22,11.5 1.82,11.13 2.49,11.12 C3.12,11.11 3.57,11.7 3.72,11.94 C4.44,13.15 5.59,12.81 6.05,12.6 C6.12,12.08 6.33,11.73 6.56,11.53 C4.78,11.33 2.92,10.64 2.92,7.58 C2.92,6.71 3.23,5.99 3.74,5.43 C3.66,5.23 3.38,4.41 3.82,3.31 C3.82,3.31 4.49,3.1 6.02,4.13 C6.66,3.95 7.34,3.86 8.02,3.86 C8.7,3.86 9.38,3.95 10.02,4.13 C11.55,3.09 12.22,3.31 12.22,3.31 C12.66,4.41 12.38,5.23 12.3,5.43 C12.81,5.99 13.12,6.7 13.12,7.58 C13.12,10.66 11.25,11.33 9.47,11.53 C9.76,11.78 10.01,12.26 10.01,13.01 C10.01,14.08 10,14.94 10,15.21 C10,15.42 10.15,15.67 10.55,15.59 C13.71,14.53 16,11.53 16,8 C16,3.58 12.42,0 8,0 Z" />
+                                        </Viewbox>
+                                        <TextBlock Text="Star us on GitHub" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="CheckForUpdatesButton"
+                                        Content="Check for Updates…"
+                                        Click="OnCheckForUpdatesClick"
+                                        AutomationProperties.AutomationId="CheckForUpdatesButton"
+                                        AutomationProperties.Name="Check for Updates…" />
+                                <Button x:Name="AboutBuyCoffeeButton"
+                                        Content="☕ Buy me a coffee"
+                                        Click="OnBuyCoffeeClick"
+                                        AutomationProperties.AutomationId="AboutBuyCoffeeButton"
+                                        AutomationProperties.Name="Buy me a coffee" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="UpdateStatusText"
+                                       Text="Updates are checked only when you click Check for Updates."
+                                       FontSize="12"
+                                       Foreground="#8A8A8C"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="UpdateStatusText" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- License Card -->
+                    <Border Background="#101011" BorderBrush="#222224" BorderThickness="1" CornerRadius="6" Padding="14">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="AMBYSTO DEVBOX LICENSE" FontSize="12" Foreground="#4ECFBD" />
+                            <TextBlock x:Name="EditionStatusText"
+                                       Text="Free Edition"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#E8E8E6"
+                                       AutomationProperties.AutomationId="EditionStatusText" />
+                            <TextBlock x:Name="LicenseStatusText"
+                                       Text="Ports, polite Stop, Container inspection and cleanup, and AI Agent session roll-up are free forever. Activate Pro for Background Alerts, Snapshot Export, and 7-Day History."
+                                       FontSize="12"
+                                       Foreground="#8A8A8C"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="LicenseStatusText" />
+                            <TextBox x:Name="LicenseKeyTextBox"
+                                     PlaceholderText="AMBYSTO-DEVBOX-..."
+                                     AutomationProperties.AutomationId="LicenseKeyTextBox"
+                                     AutomationProperties.Name="License Key Input" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="ActivateLicenseButton"
+                                        Content="Activate License"
+                                        Click="OnActivateLicenseClick"
+                                        AutomationProperties.AutomationId="ActivateLicenseButton"
+                                        AutomationProperties.Name="Activate License" />
+                                <Button x:Name="DeactivateLicenseButton"
+                                        Content="Deactivate License"
+                                        Click="OnDeactivateLicenseClick"
+                                        AutomationProperties.AutomationId="DeactivateLicenseButton"
+                                        AutomationProperties.Name="Deactivate License" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

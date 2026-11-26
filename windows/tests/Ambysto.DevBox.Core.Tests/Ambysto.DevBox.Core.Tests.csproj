@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <RootNamespace>Ambysto.DevBox.Core.Tests</RootNamespace>
+    <AssemblyName>Ambysto.DevBox.Core.Tests</AssemblyName>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ambysto.DevBox.Core\Ambysto.DevBox.Core.csproj" />
+  </ItemGroup>
+  <!-- The tests of the three Pro features live with the private module and are compiled in only when it is present. -->
+  <ItemGroup Condition="'$(DevBoxPro)' == 'true'">
+    <ProjectReference Include="..\..\pro\Ambysto.DevBox.Pro\Ambysto.DevBox.Pro.csproj" />
+    <Compile Include="..\..\pro\tests\*.cs" LinkBase="Pro" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DevBoxPro)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEVBOX_PRO</DefineConstants>
+  </PropertyGroup>
+</Project>

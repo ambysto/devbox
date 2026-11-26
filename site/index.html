@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambysto DevBox: What your dev machine is running</title>
+<meta name="description" content="Every listening port with its process and project, the disk your containers hold, and the AI coding agents that are busy. Stop things only after you confirm. Free.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta property="og:title" content="Ambysto DevBox: What your dev machine is running">
+<meta property="og:description" content="Ports, containers and AI agent sessions in your menu bar. Stopping always asks first, and never forces.">
+<meta property="og:image" content="https://ambysto-devbox.vercel.app/assets/app-icon-256.png">
+<style>
+@font-face {
+  font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/geist-latin.woff2) format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin.woff2) format("woff2");
+}
+:root {
+  --bg: #0b0b0c;
+  --panel: #101011;
+  --ink: #e8e8e6;
+  --mute: #8a8a8c;
+  --rule: #222224;
+  --dim: #3a3a3c;
+  --tone: #4ecfbd; /* DevBox: identity only, never status */
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scrollbar-color: var(--dim) var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 48px); }
+code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; color: var(--ink); overflow-wrap: anywhere; }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brandmark { display: inline-flex; align-items: center; gap: 0.7em; font-family: var(--mono); font-size: 15px; line-height: 1; }
+.brandmark svg { height: 22px; width: auto; }
+.brandmark b { font-weight: 700; }
+.brandmark .nm { color: var(--tone); font-weight: 700; }
+.links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); font-family: var(--mono); font-size: 0.8125rem; color: var(--mute); }
+.links a:not(.btn):hover { color: var(--ink); }
+@media (max-width: 759px) {
+  .links a:not(.btn) { display: none; }
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 500; font-size: 0.875rem; line-height: 1;
+  padding: 14px 20px; border-radius: 6px; border: 1px solid var(--ink);
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: #ffffff; border-color: #ffffff; }
+.btn.ghost { border-color: var(--dim); }
+.btn.ghost:hover { border-color: var(--ink); }
+.btn.small { padding: 9px 14px; font-size: 0.8125rem; }
+
+/* shared text */
+.leader { align-self: flex-end; height: 0.5em; margin-bottom: 0.3em; min-width: 24px; border-bottom: 2px dotted var(--dim); }
+.note { font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
+.notice:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 36px; }
+.notes { display: grid; gap: 4px; margin-top: 20px; }
+.block { padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--rule); scroll-margin-top: 88px; }
+h2 { font-family: var(--mono); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; font-size: clamp(1.75rem, 3.4vw, 2.875rem); text-wrap: balance; }
+.lede { margin-top: 14px; max-width: 62ch; color: var(--mute); text-wrap: pretty; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* hero: the ledger */
+.hero { padding-top: clamp(40px, 7vw, 88px); padding-bottom: clamp(56px, 8vw, 104px); }
+.appid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; font-family: var(--mono); font-weight: 500; font-size: 1.25rem; line-height: 1.2; }
+.appid::before { content: ""; display: block; width: 56px; height: 4px; background: var(--tone); }
+.appid .co { color: var(--mute); }
+.appid .nm { color: var(--tone); font-weight: 700; }
+.hero .appid { margin-bottom: clamp(24px, 4vw, 44px); }
+.lg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); border-top: 1px solid var(--rule); }
+.lg h1 { display: contents; font: inherit; }
+.say, .out { padding-block: clamp(14px, 2.2vw, 28px); border-bottom: 1px solid var(--rule); }
+.say {
+  grid-column: 1; display: flex; align-items: flex-end; gap: 20px;
+  font-family: var(--mono); font-weight: 700; line-height: 1; letter-spacing: -0.03em;
+  font-size: clamp(1.5rem, 4vw, 3.75rem);
+}
+.say::after { content: ""; flex: 1; align-self: flex-end; height: 0.5em; margin-bottom: 0.3em; min-width: 24px; border-bottom: 2px dotted var(--dim); }
+.out {
+  grid-column: 2; display: flex; align-items: flex-end; padding-left: 20px;
+  font-family: var(--mono); font-size: clamp(0.8125rem, 1.1vw, 0.9375rem); line-height: 1.35;
+}
+.r1 { grid-row: 1; } .r2 { grid-row: 2; } .r3 { grid-row: 3; }
+@media (max-width: 719px) {
+  .lg { grid-template-columns: minmax(0, 1fr); }
+  .say { border-bottom: 0; padding-bottom: 6px; }
+  .say::after { display: none; }
+  .out { grid-column: 1; padding-left: 0; padding-top: 0; color: var(--mute); }
+  .say.r1 { grid-row: 1; } .out.r1 { grid-row: 2; }
+  .say.r2 { grid-row: 3; } .out.r2 { grid-row: 4; }
+  .say.r3 { grid-row: 5; } .out.r3 { grid-row: 6; }
+}
+
+/* screenshots */
+.shot { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.hero .shot { margin-top: clamp(40px, 6vw, 72px); }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 40px; }
+.shots figcaption { margin-top: 12px; }
+@media (max-width: 719px) {
+  .shots { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* app sections */
+.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
+.split.flip { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+.split.flip .copy { order: 2; }
+.ticks { margin-top: 28px; border-top: 1px solid var(--rule); max-width: 62ch; }
+.ticks li { display: flex; gap: 14px; align-items: baseline; padding-block: 10px; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; color: var(--mute); }
+.ticks li::before { content: ""; flex: none; width: 6px; height: 10px; background: var(--tone, var(--ink)); transform: translateY(1px); }
+.ticks li > span { min-width: 0; }
+.ticks strong { font-family: var(--mono); font-weight: 500; font-size: 0.875rem; color: var(--ink); }
+.ticks li.dimmark::before { background: var(--dim); }
+.pro-badge { font-family: var(--mono); font-weight: 700; font-size: 0.625rem; color: var(--ink); border: 1px solid var(--dim); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+@media (max-width: 899px) {
+  .split, .split.flip { grid-template-columns: minmax(0, 1fr); }
+  .split.flip .copy { order: 0; }
+}
+
+/* ledger rows: problem, steps, refusals */
+.rows { margin-top: 40px; border-top: 1px solid var(--rule); }
+.rows li { display: grid; grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) minmax(0, 46ch); align-items: baseline; column-gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--rule); }
+.rows .no { font-family: var(--mono); font-weight: 700; font-size: 1.0625rem; }
+.rows .leader { align-self: start; margin-top: 0.5em; margin-bottom: 0; }
+.rows .why { color: var(--mute); }
+.rows .why h3 { font-family: var(--mono); font-weight: 500; font-size: 1rem; color: var(--ink); margin-bottom: 4px; }
+.rows .appid-line .co { color: var(--mute); }
+.rows .appid-line .nm { color: var(--tone); }
+.flow { counter-reset: s; }
+.flow li { counter-increment: s; }
+.flow .no::before { content: counter(s, decimal-leading-zero); color: var(--mute); font-weight: 400; margin-right: 1.4ch; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 64px); margin-top: 40px; }
+.cols2 h3 { font-family: var(--mono); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+.cols2 .ticks { margin-top: 18px; }
+.cols2 .ticks li { color: var(--ink); }
+@media (max-width: 859px) {
+  .rows li { grid-template-columns: 1fr; row-gap: 6px; }
+  .rows .leader { display: none; }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* free and pro: two receipts */
+.receipts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; align-items: start; }
+.receipt { padding: clamp(20px, 3vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+.rhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px dashed var(--dim); }
+.rhead h3 { font-family: var(--mono); font-weight: 700; font-size: 1.125rem; }
+.rhead .price { font-size: 1.125rem; font-weight: 700; }
+.rhead .price small { font-weight: 400; font-size: 0.75rem; color: var(--mute); }
+.tagline { margin-top: 14px; color: var(--mute); font-size: 0.9375rem; }
+.receipt .ticks { margin-top: 14px; max-width: none; border-top: 1px dashed var(--dim); }
+.receipt .ticks li { border-bottom-color: var(--rule); }
+.receipt .btn { margin-top: 20px; }
+.receipt .notice { margin-top: 12px; }
+.after { margin-top: 20px; }
+@media (max-width: 899px) {
+  .receipts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* questions */
+.faq { margin-top: 36px; border-top: 1px solid var(--rule); max-width: 760px; }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; cursor: pointer; list-style: none; font-family: var(--mono); font-weight: 500; font-size: 1rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--mute); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { padding-bottom: 20px; max-width: 62ch; color: var(--mute); }
+
+/* download */
+.dl-icon { width: 72px; height: 72px; margin-bottom: 24px; border-radius: 0; }
+.download .notice { margin-top: 14px; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 40px 56px; border-top: 1px solid var(--rule); }
+.foot p { font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
+.foot em { font-style: italic; }
+.foot > div { display: grid; gap: 4px; }
+.foot .legal { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
+.foot a:hover { color: var(--ink); }
+a.inl { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim); }
+a.inl:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brandmark" href="#top">
+      <svg viewBox="0 0 5 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="#e8e8e6" d="M1.04 .04h.92v.92h-.92zM2.04 .04h.92v.92h-.92zM3.04 .04h.92v.92h-.92zM.04 1.04h.92v.92h-.92zM4.04 1.04h.92v.92h-.92zM.04 2.04h.92v.92h-.92zM4.04 2.04h.92v.92h-.92zM.04 3.04h.92v.92h-.92zM1.04 3.04h.92v.92h-.92zM2.04 3.04h.92v.92h-.92zM4.04 3.04h.92v.92h-.92zM.04 4.04h.92v.92h-.92zM4.04 4.04h.92v.92h-.92zM.04 5.04h.92v.92h-.92zM4.04 5.04h.92v.92h-.92zM.04 6.04h.92v.92h-.92zM4.04 6.04h.92v.92h-.92z"/><path fill="#3a3a3c" d="M3.04 3.04h.92v.92h-.92z"/></svg>
+      <span><b>Ambysto</b> <span class="nm">DevBox</span></span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#ports">Ports</a>
+      <a href="#containers">Containers</a>
+      <a href="#agents">Agents</a>
+      <a href="#safety">Safety</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn small primary" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="wrap hero">
+  <p class="appid"><span><span class="co">Ambysto</span> <span class="nm">DevBox</span></span></p>
+  <div class="lg">
+    <h1>
+      <span class="say r1">What's on port 3000?</span>
+      <span class="say r2">Who's eating the disk?</span>
+      <span class="say r3">Which agent is busy?</span>
+    </h1>
+    <p class="out r1">The process, the project, and how far the port is reachable.</p>
+    <p class="out r2">What your container runtime holds on this Mac.</p>
+    <p class="out r3">Every coding-agent session, with CPU and memory.</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="#download">Download for Mac</a>
+    <a class="btn ghost" href="https://github.com/ambysto/ambysto-downloads/releases/download/windows-v0.1.1/AmbystoDevBox-0.1.1-win-x64.msi">Download for Windows</a>
+    <a class="btn ghost" href="https://suite.ambysto.com">See the Suite</a>
+  </div>
+  <div class="notes">
+    <p class="note">Free on Mac and Windows · Pro $19.99 one-time</p>
+    <p class="note">macOS 14+, Apple Silicon and Intel · Windows 11 24H2+ (x64)</p>
+  </div>
+
+  <figure class="shot">
+    <img src="assets/ports.jpg" width="1600" height="1110" alt="The Ambysto DevBox Ports tab: each listening port with its process, CPU, memory, uptime, command line and an 'All networks' tag, plus what it belongs to, such as macOS AirPlay Receiver or a Colima container.">
+  </figure>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section class="wrap block" aria-labelledby="problem-title">
+  <h2 id="problem-title">Your machine keeps things running.</h2>
+  <p class="lede">A dev server from yesterday. A container holding gigabytes. An agent session that never ended. The usual tools don't connect them.</p>
+  <ul class="rows">
+    <li>
+      <span class="no">lsof -i :3000</span><span class="leader" aria-hidden="true"></span>
+      <div class="why"><h3>A pid, no context.</h3><p>Which project is it? Who started it? Will it come back if you kill it?</p></div>
+    </li>
+    <li>
+      <span class="no">kill -9</span><span class="leader" aria-hidden="true"></span>
+      <div class="why"><h3>Fast, and sometimes wrong.</h3><p>The wrong pid, unsaved work, a runner that starts it again a second later.</p></div>
+    </li>
+    <li>
+      <span class="no appid-line"><span class="co">Ambysto</span> <span class="nm">DevBox</span></span><span class="leader" aria-hidden="true"></span>
+      <div class="why"><h3>See it first. Stop it politely.</h3><p>Port, process and project in one row. A stop shows what started it, asks first, then reports what happened.</p></div>
+    </li>
+  </ul>
+</section>
+
+<!-- ================= PORTS ================= -->
+<section id="ports" class="wrap block" aria-labelledby="ports-title">
+  <h2 id="ports-title">Every port, with its project.</h2>
+  <p class="lede">Every TCP listener on this Mac, one row per process and port. Search by number, program or project.</p>
+  <ul class="ticks">
+    <li><span><strong>How far it reaches.</strong> This Mac only, one network, or all networks.</span></li>
+    <li><span><strong>The project.</strong> The nearest git folder above the process, shown with <code>~</code>.</span></li>
+    <li><span><strong>What it belongs to.</strong> macOS's AirPlay Receiver on 5000 and 7000, with the setting that turns it off. A container's published port, named by its container.</span></li>
+    <li><span><strong>Your processes in detail.</strong> Other users' listeners show port and name only.</span></li>
+  </ul>
+</section>
+
+<!-- ================= STOP ================= -->
+<section id="stop" class="wrap block" aria-labelledby="stop-title">
+  <div class="split">
+    <div class="copy">
+      <h2 id="stop-title">Stop asks first. Never forces.</h2>
+      <p class="lede">The polite stop request (<code>SIGTERM</code>), sent once, only after you confirm.</p>
+      <ul class="ticks">
+        <li><span><strong>You see the target.</strong> Process, port, project, command line and what started it.</span></li>
+        <li><span><strong>The right target.</strong> If npm, nodemon or a dev server would start it again, the runner is offered instead.</span></li>
+        <li><span><strong>The same process.</strong> Checked again by pid and start time right before sending.</span></li>
+        <li><span><strong>An honest result.</strong> Stopped and the port is free, started again by something else, or still running after 10 seconds.</span></li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <img src="assets/stop.jpg" width="1600" height="1110" loading="lazy" alt="The 'Stop node?' confirmation: process node with its pid, port 18555, the project folder, the full command and 'Started by bash'. It explains that DevBox sends SIGTERM once and waits up to 10 seconds, with Cancel and Send SIGTERM buttons.">
+    </figure>
+  </div>
+</section>
+
+<!-- ================= CONTAINERS ================= -->
+<section id="containers" class="wrap block" aria-labelledby="containers-title">
+  <div class="split flip">
+    <div class="copy">
+      <h2 id="containers-title">What your containers keep.</h2>
+      <p class="lede">Colima, Docker Desktop and OrbStack. Running and stopped containers, images, build cache, and the space the runtime's disk image takes on your Mac.</p>
+      <ul class="ticks">
+        <li><span><strong>Read-only by default.</strong> Sizes come from the Docker Engine API, with read requests only.</span></li>
+        <li><span><strong>The exact command, shown first.</strong> Stop a container, remove stopped ones, clear unused build cache.</span></li>
+        <li><span><strong>One at a time.</strong> Unused volumes are removed one by one, never in bulk.</span></li>
+        <li><span><strong>Return never removes.</strong> A removal sheet has no default button.</span></li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <img src="assets/containers.jpg" width="1600" height="781" loading="lazy" alt="The Containers tab for Colima: 3 running, 1 stopped, 1.67 GB on this Mac, 169.2 MB of images, each container with a Stop button, and a Clean up section that removes one stopped container or one unused volume.">
+    </figure>
+  </div>
+</section>
+
+<!-- ================= AGENTS ================= -->
+<section id="agents" class="wrap block" aria-labelledby="agents-title">
+  <div class="split">
+    <div class="copy">
+      <h2 id="agents-title">Your agents, at a glance.</h2>
+      <p class="lede">Claude Code, Codex, Cursor, Gemini CLI and Aider. One row per session, with its project.</p>
+      <ul class="ticks">
+        <li><span><strong>Busy or idle.</strong> CPU now and over five minutes, memory, processes, and how long it has run.</span></li>
+        <li><span><strong>Runaway flag.</strong> 90% of one core for 10 minutes, or over 4 GB.</span></li>
+        <li><span><strong>Stop a session.</strong> The same polite stop, and anything left running is listed.</span></li>
+        <li><span><strong>Recognised by path.</strong> Your own script called <code>claude</code> is not a session.</span></li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <img src="assets/agents.jpg" width="1600" height="1110" loading="lazy" alt="The Agents tab: Codex and Claude Code sessions, each with its project folder, CPU now and over 5 minutes, memory, process count, running time and a Stop session button.">
+    </figure>
+  </div>
+</section>
+
+<!-- ================= SAFETY ================= -->
+<section id="safety" class="wrap block" aria-labelledby="safety-title">
+  <h2 id="safety-title">Safe by construction.</h2>
+  <p class="lede">Stopping the wrong process does real harm. So DevBox refuses before it asks.</p>
+  <div class="cols2">
+    <div>
+      <h3>Never offered a Stop</h3>
+      <ul class="ticks">
+        <li class="dimmark"><span><strong>macOS services</strong> and other users' processes</span></li>
+        <li class="dimmark"><span><strong>Shells</strong>, tmux, screen, terminal apps</span></li>
+        <li class="dimmark"><span><strong>Container runtimes</strong> themselves</span></li>
+        <li class="dimmark"><span><strong>Sessions run by another app</strong>, which point to that app</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Never does</h3>
+      <ul class="ticks">
+        <li class="dimmark"><span>Force-kill, or send a second, stronger signal</span></li>
+        <li class="dimmark"><span>Stop by port number</span></li>
+        <li class="dimmark"><span>Run <code>system prune</code>, <code>--all</code> or <code>--volumes</code></span></li>
+        <li class="dimmark"><span>Ask for admin rights</span></li>
+        <li class="dimmark"><span><strong>Send anything off your Mac.</strong> No account. No network access of its own.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section id="pricing" class="wrap block" aria-labelledby="pricing-title">
+  <h2 id="pricing-title">Free works. Forever.</h2>
+  <p class="lede">Everything that lists, explains and stops is free. Pro adds what runs while you're not looking.</p>
+  <div class="receipts">
+    <div class="receipt">
+      <div class="rhead"><h3>Free</h3><span class="price num">$0 <small>forever</small></span></div>
+      <p class="tagline">Find what's running, and stop it safely.</p>
+      <ul class="ticks">
+        <li><span>Ports, containers and AI agents</span></li>
+        <li><span>Stop, with confirmation</span></li>
+        <li><span>Container clean-up actions</span></li>
+        <li><span>Runaway flag in the list</span></li>
+      </ul>
+      <a class="btn ghost" href="#download">Download free</a>
+    </div>
+    <div class="receipt">
+      <div class="rhead"><h3>Pro <span class="pro-badge">PRO</span></h3><span class="price num">$19.99 <small>one-time</small></span></div>
+      <p class="tagline">Pay once, if DevBox earns it:</p>
+      <ul class="ticks">
+        <li><span><strong>Background alerts:</strong> a runaway session, container storage over 20 GB, a new process listening on all networks</span></li>
+        <li><span><strong>Export</strong> of what is running, in Markdown and JSON</span></li>
+        <li><span><strong>History</strong> of ports and sessions, last 7 days, on this Mac only</span></li>
+      </ul>
+      <a class="btn primary" href="https://buy.stripe.com/aFa5kD5qW27C7GzcWK04800">Buy DevBox Pro</a>
+      <p class="note">Lifetime access and updates. Your license key will be sent to your checkout email.</p>
+    </div>
+  </div>
+  <p class="note after">No subscription, no auto-renewal. Free never expires. <a class="inl" href="/refund-policy">Full refund within 14 days of purchase.</a> Alerts only inform; they never stop anything.</p>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="wrap block" aria-labelledby="faq-title">
+  <h2 id="faq-title">Questions</h2>
+  <div class="faq">
+    <details>
+      <summary>Which Macs does it run on?</summary>
+      <p>macOS 14 or later. Apple Silicon and Intel. It lives in the menu bar, with a window when you want the full lists.</p>
+    </details>
+    <details>
+      <summary>Does it need admin rights?</summary>
+      <p>No. It reads your own processes in detail. Other users' listeners come from <code>netstat</code>, port and name only.</p>
+    </details>
+    <details>
+      <summary>Can it stop the wrong thing?</summary>
+      <p>It checks the process by pid and start time right before sending, refuses system and other users' processes, and only ever sends the polite stop request. A process can still ignore it; DevBox tells you so instead of forcing it.</p>
+    </details>
+    <details>
+      <summary>Does it delete anything?</summary>
+      <p>Only its own Pro history files older than 7 days. Container clean-up runs only the command it showed you and you confirmed.</p>
+    </details>
+    <details>
+      <summary>Does it start or stop Docker or Colima?</summary>
+      <p>No. It detects which runtimes are installed and running, and never starts or stops one.</p>
+    </details>
+    <details>
+      <summary>Is there a Windows version?</summary>
+      <p>Yes, as a preview for Windows 11 24H2 or later (x64), built from the same written spec as the Mac app. Like the Mac app, it asks before stopping anything and never force-kills a process. No mobile.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section id="download" class="wrap block download" aria-labelledby="download-title">
+  <img class="dl-icon" src="assets/app-icon-256.png" width="256" height="256" alt="Ambysto DevBox app icon">
+  <h2 id="download-title">See what's running right now.</h2>
+  <p class="lede">On a Mac, open the disk image and drag DevBox to Applications. On Windows, run the installer. Click the menu bar or tray icon; first readout in about a second.</p>
+  <div class="actions">
+    <a class="btn primary" id="get" href="download/AmbystoDevBox.dmg" download aria-describedby="get-notice">Download for Mac</a>
+    <p class="note">Version 0.1.1 · macOS 14+ · Apple Silicon and Intel · Free</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" id="get-win" href="https://github.com/ambysto/ambysto-downloads/releases/download/windows-v0.1.1/AmbystoDevBox-0.1.1-win-x64.msi" aria-describedby="get-notice">Download for Windows</a>
+    <p class="note">Preview · Windows 11 24H2+ · x64 · Free</p>
+  </div>
+  <p class="note notice" id="get-notice" role="status"></p>
+  <ul class="ticks">
+    <li><span><strong>Not notarized yet.</strong> The app is not notarized by Apple yet, so the first launch is blocked with "Apple could not verify".</span></li>
+    <li><span><strong>To open it once:</strong> System Settings → Privacy &amp; Security, then <strong>Open Anyway</strong> next to Ambysto DevBox.</span></li>
+    <li><span><strong>Windows preview.</strong> Not code-signed yet, so SmartScreen may warn on the first run: choose <strong>More info</strong>, then <strong>Run anyway</strong>. It installs for your user, no admin needed.</span></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap foot">
+  <div>
+    <p>(c) Ambysto 2026 · <a href="mailto:contact@ambysto.com">contact@ambysto.com</a></p>
+    <p>Not affiliated with Apple, Microsoft or Docker. Named after <em>Ambystoma</em>, the axolotl.</p>
+  </div>
+  <nav class="legal" aria-label="Legal">
+    <a href="/terms">Terms of Service</a>
+    <a href="/privacy-policy">Privacy Policy</a>
+    <a href="/refund-policy">Refund Policy</a>
+    <a href="https://ambysto.com">ambysto.com</a>
+  </nav>
+</footer>
+
+<script>
+// Download: if the disk image or installer is not on the server, say so instead of a 404.
+['get', 'get-win'].forEach(function (id) { document.getElementById(id).addEventListener('click', function (e) {
+  var a = this;
+  if (a.dataset.ok) return;
+  e.preventDefault();
+  fetch(a.href, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) throw 0;
+    a.dataset.ok = '1';
+    a.click();
+  }).catch(function () {
+    document.getElementById('get-notice').textContent = 'The download is being updated. Please try again shortly.';
+  });
+}); });
+
+</script>
+</body>
+</html>

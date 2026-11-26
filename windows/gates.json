@@ -1,0 +1,82 @@
+{
+  "solution": "windows/Ambysto.DevBox.slnx",
+  "suites": [
+    {
+      "name": "core",
+      "context": "session0",
+      "filter": "TestCategory!=Console&TestCategory!=ProDebug"
+    },
+    {
+      "name": "console",
+      "context": "console",
+      "filter": "TestCategory=Console&TestCategory!=ProDebug"
+    },
+    {
+      "name": "pro-debug",
+      "context": "console",
+      "filter": "TestCategory=ProDebug",
+      "configuration": "Debug"
+    }
+  ],
+  "host_checks": [
+    "scripts/windows-choke-points.sh",
+    "scripts/windows-choke-points-fixtures.sh",
+    "scripts/windows-packages.sh",
+    "scripts/windows-packages-fixtures.sh"
+  ],
+  "mutation": {
+    "project": "windows/tests/Ambysto.DevBox.Core.Tests",
+    "config": "windows/stryker-config.json"
+  },
+  "binary_checks": [
+    {
+      "name": "release-has-no-pro",
+      "configuration": "Release",
+      "files": [
+        "windows/src/Ambysto.DevBox.App/bin/Release/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.dll",
+        "windows/src/Ambysto.DevBox.App/bin/Release/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.exe"
+      ],
+      "absent": "--pro"
+    },
+    {
+      "name": "debug-has-pro",
+      "configuration": "Debug",
+      "files": [
+        "windows/src/Ambysto.DevBox.App/bin/Debug/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.dll"
+      ],
+      "present": "--pro"
+    },
+    {
+      "name": "release-has-no-history-dir",
+      "configuration": "Release",
+      "files": [
+        "windows/src/Ambysto.DevBox.App/bin/Release/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.dll"
+      ],
+      "absent": "--history-dir"
+    },
+    {
+      "name": "debug-has-history-dir",
+      "configuration": "Debug",
+      "files": [
+        "windows/src/Ambysto.DevBox.App/bin/Debug/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.dll"
+      ],
+      "present": "--history-dir"
+    },
+    {
+      "name": "release-has-no-update-qa",
+      "configuration": "Release",
+      "files": [
+        "windows/src/Ambysto.DevBox.App/bin/Release/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.dll"
+      ],
+      "absent": "--update-qa"
+    },
+    {
+      "name": "debug-has-update-qa",
+      "configuration": "Debug",
+      "files": [
+        "windows/src/Ambysto.DevBox.App/bin/Debug/net10.0-windows10.0.26100.0/win-x64/AmbystoDevBox.dll"
+      ],
+      "present": "--update-qa"
+    }
+  ]
+}

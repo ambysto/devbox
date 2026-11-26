@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ambysto DevBox for Windows: WinUI 3, unpackaged, Windows App SDK self-contained. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.26100.0</SupportedOSPlatformVersion>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>AmbystoDevBox</AssemblyName>
+    <ApplicationIcon>Assets\AmbystoDevBox.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>Ambysto.DevBox.App</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
+    <PackageReference Include="Ambysto.Kit.License" Version="0.3.0" />
+    <PackageReference Include="Ambysto.Kit.Safety" Version="0.3.0" />
+    <PackageReference Include="Ambysto.Kit.Process" Version="0.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Assets\AmbystoDevBox.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets\Fonts\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ambysto.DevBox.Core\Ambysto.DevBox.Core.csproj" />
+  </ItemGroup>
+  <!-- The Pro features live in a private module, present only in the private repository (windows/Directory.Build.props sets
+       DevBoxPro where its folder exists; -p:DevBoxPro=false builds the public variant). -->
+  <PropertyGroup Condition="'$(DevBoxPro)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEVBOX_PRO</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DevBoxPro)' == 'true'">
+    <ProjectReference Include="..\..\pro\Ambysto.DevBox.Pro\Ambysto.DevBox.Pro.csproj" />
+  </ItemGroup>
+</Project>

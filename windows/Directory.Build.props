@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <Company>Ambysto</Company>
+    <Product>Ambysto DevBox</Product>
+    <Version>0.1.1</Version>
+    <AssemblyVersion>0.1.1.0</AssemblyVersion>
+    <FileVersion>0.1.1.0</FileVersion>
+    <SupportUrl>https://devbox.ambysto.com</SupportUrl>
+  </PropertyGroup>
+  <!-- The Pro features are a private module. Present on disk (the private repository) the build includes it; absent
+       (the public repository) the build has no Pro features. -p:DevBoxPro=false builds the public variant from the private tree. -->
+  <PropertyGroup>
+    <DevBoxPro Condition="'$(DevBoxPro)' == '' And Exists('$(MSBuildThisFileDirectory)pro\Ambysto.DevBox.Pro\Ambysto.DevBox.Pro.csproj')">true</DevBoxPro>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,25 @@
+{
+  "stryker-config": {
+    "project": "Ambysto.DevBox.Core.csproj",
+    "test-projects": [ "Ambysto.DevBox.Core.Tests.csproj" ],
+    "test-case-filter": "TestCategory!=Console&TestCategory!=ProDebug",
+    "mutate": [
+      "**/Ports/ListenerClassifier.cs",
+      "**/Ports/PortScanner.cs",
+      "**/Stop/Stopper.cs",
+      "**/Stop/AppQuitter.cs",
+      "**/Containers/ContainerActions.cs",
+      "**/Agents/AgentCatalog.cs",
+      "**/Agents/SessionBuilder.cs",
+      "**/Agents/AgentActivityTracker.cs",
+      "**/Suite/SuiteFolderArgument.cs",
+      "**/Suite/SuiteGlanceWriter.cs"
+    ],
+    "concurrency": 4,
+    "mutation-level": "Standard",
+    "coverage-analysis": "perTest",
+    "reporters": [ "json", "html", "cleartext" ],
+    "thresholds": { "high": 85, "low": 70, "break": 0 },
+    "additional-timeout": 20000
+  }
+}

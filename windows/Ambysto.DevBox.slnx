@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ambysto.DevBox.Core/Ambysto.DevBox.Core.csproj" />
+    <Project Path="src/Ambysto.DevBox.App/Ambysto.DevBox.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ambysto.DevBox.Core.Tests/Ambysto.DevBox.Core.Tests.csproj" />
+    <Project Path="tests/Ambysto.DevBox.UiTests/Ambysto.DevBox.UiTests.csproj" />
+  </Folder>
+</Solution>
